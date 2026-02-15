@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Super Market</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(to right, #f3f9ff, #e0ffe9);
+}
+
+.card{
+    border:1px solid #ddd;
+    padding:15px;
+    margin:15px;
+    width:220px;
+    float:left;
+    border-radius:10px;
+    background:white;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:scale(1.05);
+}
+
+img{
+    width:200px;
+    height:150px;
+    object-fit:cover;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🛒 Sai Super Market</h1>
+
+{% if user.is_authenticated %}
+<p>
+Welcome {{ user.username }} |
+<a href="/logout/">Logout</a> |
+<a href="/my-orders/">My Orders</a>
+</p>
+{% else %}
+<a href="/login/">Login</a> |
+<a href="/signup/">Signup</a>
+{% endif %}
+
+
+<a href="/cart/">View Cart</a>
+<hr>
+
+{% for product in products %}
+
+<div class="card">
+
+{% if product.image %}
+<img src="{{ product.image.url }}">
+{% endif %}
+
+<h3>{{ product.name }}</h3>
+<p>Price : ₹{{ product.price }}</p>
+<p>Stock : {{ product.stock }}</p>
+
+<a href="{% url 'add_to_cart' product.id %}">
+<button>Add To Cart</button>
+</a>
+
+</div>
+
+{% endfor %}
+
+</body>
+</html>

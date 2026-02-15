@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cart</title>
+</head>
+
+<body style="font-family:Arial;background:#fff8e7">
+
+<h1>Your Cart 🛒</h1>
+<a href="/">Continue Shopping</a>
+<hr>
+
+{% if products %}
+
+{% for product in products %}
+
+<p>
+<b>{{ product.name }}</b><br>
+Quantity : {{ product.quantity }} <br>
+Price : ₹{{ product.price }} <br>
+
+<a href="{% url 'remove_from_cart' product.id %}">
+<button>Remove</button>
+</a>
+
+</p>
+<hr>
+
+{% endfor %}
+
+<h2>Total Amount : ₹{{ total }}</h2>
+
+<a href="/checkout/">
+<button>Place Order</button>
+</a>
+
+{% else %}
+
+<p>Cart is Empty</p>
+
+{% endif %}
+
+</body>
+</html>
