@@ -2,43 +2,74 @@
 <html>
 <head>
 <title>Cart</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#f5f7fa;
+    padding:40px;
+}
+
+.cart-box{
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+button{
+    background:#e74c3c;
+    border:none;
+    padding:6px 12px;
+    border-radius:6px;
+    color:white;
+    cursor:pointer;
+}
+
+.checkout{
+    background:#1abc9c;
+    padding:10px 20px;
+}
+</style>
 </head>
 
-<body style="font-family:Arial;background:#fff8e7">
+<body>
 
-<h1>Your Cart 🛒</h1>
-<a href="/">Continue Shopping</a>
-<hr>
+<h2>🛒 Your Cart</h2>
+<a href="/">← Continue Shopping</a>
+<br><br>
+
+<div class="cart-box">
 
 {% if products %}
 
 {% for product in products %}
 
 <p>
-<b>{{ product.name }}</b><br>
-Quantity : {{ product.quantity }} <br>
-Price : ₹{{ product.price }} <br>
+<b>{{ product.name }}</b>  
+Quantity: {{ product.quantity }}  
+Price: ₹{{ product.price }}
+</p>
 
 <a href="{% url 'remove_from_cart' product.id %}">
 <button>Remove</button>
 </a>
 
-</p>
 <hr>
 
 {% endfor %}
 
-<h2>Total Amount : ₹{{ total }}</h2>
+<h3>Total: ₹{{ total }}</h3>
 
 <a href="/checkout/">
-<button>Place Order</button>
+<button class="checkout">Place Order (COD)</button>
 </a>
 
 {% else %}
-
 <p>Cart is Empty</p>
-
 {% endif %}
+
+</div>
 
 </body>
 </html>

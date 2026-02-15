@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Checkout</title>
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6f9;
+}
+
+.container {
+    width: 400px;
+    margin: 60px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #218838;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Checkout</h2>
+
+<form method="POST">
+{% csrf_token %}
+
+<label>Contact Number</label>
+<input type="text" name="phone" required>
+
+<label>Delivery Address</label>
+<textarea name="address" required></textarea>
+
+<button type="submit">Place Order (Cash on Delivery)</button>
+
+</form>
+</div>
+
+</body>
+</html>

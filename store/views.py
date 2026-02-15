@@ -1,8 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Product, Order, OrderItem, Customer
-from django.contrib.auth.models import User
-from django.contrib.auth import login
-from django.contrib.auth.forms import AuthenticationForm
+from .models import Product, Order, OrderItem
+from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 
 
@@ -12,28 +10,20 @@ def home(request):
     return render(request, 'home.html', {'products': products})
 
 
-# =========================
-# SIGNUP WITH ADDRESS & PHONE
-# =========================
+# SIGNUP
 def signup(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-        phone = request.POST.get('phone')
-        address = request.POST.get('address')
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('login')
+    else:
+        form = UserCreationForm()
 
-        user = User.objects.create_user(username=username, password=password)
-        Customer.objects.create(user=user, phone=phone, address=address)
-
-        login(request, user)
-        return redirect('home')
-
-    return render(request, 'signup.html')
+    return render(request, 'signup.html', {'form': form})
 
 
-# =========================
 # ADD TO CART
-# =========================
 def add_to_cart(request, product_id):
     cart = request.session.get('cart', {})
 
@@ -46,9 +36,7 @@ def add_to_cart(request, product_id):
     return redirect('home')
 
 
-# =========================
 # REMOVE FROM CART
-# =========================
 def remove_from_cart(request, product_id):
     cart = request.session.get('cart', {})
 
@@ -59,9 +47,7 @@ def remove_from_cart(request, product_id):
     return redirect('cart')
 
 
-# =========================
 # CART VIEW
-# =========================
 def cart_view(request):
     cart = request.session.get('cart', {})
     products = []
@@ -79,38 +65,59 @@ def cart_view(request):
     })
 
 
-# =========================
-# CHECKOUT (COD)
-# =========================
+# CHECKOUT
+# CHECKOUT
 @login_required
 def checkout(request):
     cart = request.session.get('cart', {})
-    total = 0
 
-    order = Order.objects.create(user=request.user)
+    if not cart:
+        return redirect('cart')
 
-    for product_id, quantity in cart.items():
-        product = Product.objects.get(id=product_id)
-        total += product.price * quantity
+    if request.method == "POST":
+        phone = request.POST.get("phone")
+        address = request.POST.get("address")
 
-        OrderItem.objects.create(
-            order=order,
-            product=product,
-            quantity=quantity,
-            price=product.price
+        total = 0
+
+        order = Order.objects.create(
+            user=request.user,
+            total_amount=0,
+            phone=phone,
+            address=address
         )
 
-    order.total_amount = total
-    order.save()
+        for product_id, quantity in cart.items():
+            product = Product.objects.get(id=product_id)
 
-    request.session['cart'] = {}
+            # Check stock
+            if product.stock < quantity:
+                return redirect('cart')
 
-    return render(request, 'order_success.html', {'order': order})
+            total += product.price * quantity
+
+            OrderItem.objects.create(
+                order=order,
+                product=product,
+                quantity=quantity,
+                price=product.price
+            )
+
+            # Decrease stock
+            product.stock -= quantity
+            product.save()
+
+        order.total_amount = total
+        order.save()
+
+        request.session['cart'] = {}
+
+        return render(request, 'order_success.html', {'order': order})
+
+    return render(request, 'checkout.html')
 
 
-# =========================
-# MY ORDERS PAGE
-# =========================
+# MY ORDERS VIEW
 @login_required
 def my_orders(request):
     orders = Order.objects.filter(user=request.user).order_by('-created_at')
